@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import asyncio
 import json
@@ -7,7 +7,7 @@ import os
 import threading
 import time
 
-import boto3
+import boto3  # pyright: ignore[reportMissingImports]
 
 from app.graphs.repository_analysis import repository_analysis_graph
 from app.services.analysis_store import get_analysis, update_analysis
@@ -53,14 +53,36 @@ def _get_sqs():
     return _sqs_client
 
 
+def _run_local_job(analysis_id: str, repository_url: str) -> None:
+    try:
+        asyncio.run(_run_analysis(analysis_id, repository_url))
+    except Exception as exc:
+        logger.exception("Local background analysis failed for %s", analysis_id)
+        existing = get_analysis(analysis_id) or {}
+        update_analysis(
+            analysis_id,
+            {
+                **existing,
+                "status": "failed",
+                "current_step": "failed",
+                "message": f"Analysis failed: {exc}",
+                "error": str(exc),
+            },
+        )
+
+
 def enqueue_analysis_job(
     analysis_id: str,
     repository_url: str,
 ) -> None:
     if not QUEUE_URL:
-        raise RuntimeError(
-            "SQS_QUEUE_URL is not configured."
-        )
+        threading.Thread(
+            target=_run_local_job,
+            args=(analysis_id, repository_url),
+            name=f"codeshift-analysis-{analysis_id[:8]}",
+            daemon=True,
+        ).start()
+        return
 
     _get_sqs().send_message(
         QueueUrl=QUEUE_URL,
@@ -457,3 +479,4 @@ def start_sqs_worker() -> None:
             "[codeshift] SQS worker started",
             flush=True,
         )
+

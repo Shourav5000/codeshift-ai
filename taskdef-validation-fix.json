@@ -1,0 +1,90 @@
+{
+    "containerDefinitions":  [
+                                 {
+                                     "name":  "codeshift-backend",
+                                     "image":  "695746119062.dkr.ecr.us-east-2.amazonaws.com/codeshift-backend:validation-fix",
+                                     "cpu":  0,
+                                     "portMappings":  [
+                                                          {
+                                                              "containerPort":  8000,
+                                                              "hostPort":  8000,
+                                                              "protocol":  "tcp",
+                                                              "name":  "codeshift-backend-8000-tcp",
+                                                              "appProtocol":  "http"
+                                                          }
+                                                      ],
+                                     "essential":  true,
+                                     "environment":  [
+                                                         {
+                                                             "name":  "CORS_ORIGINS",
+                                                             "value":  "https://main.d1kebvhpd2c1en.amplifyapp.com,https://codeshiftai.dev,https://www.codeshiftai.dev,http://localhost:5173,http://localhost:8080"
+                                                         },
+                                                         {
+                                                             "name":  "SQS_QUEUE_URL",
+                                                             "value":  "https://sqs.us-east-2.amazonaws.com/695746119062/codeshift-analysis-jobs"
+                                                         }
+                                                     ],
+                                     "environmentFiles":  [
+
+                                                          ],
+                                     "mountPoints":  [
+
+                                                     ],
+                                     "volumesFrom":  [
+
+                                                     ],
+                                     "secrets":  [
+                                                     {
+                                                         "name":  "DATABASE_URL",
+                                                         "valueFrom":  "arn:aws:secretsmanager:us-east-2:695746119062:secret:codeshift/database-url-iyUQLc:DATABASE_URL::"
+                                                     },
+                                                     {
+                                                         "name":  "GITHUB_TOKEN",
+                                                         "valueFrom":  "arn:aws:secretsmanager:us-east-2:695746119062:secret:codeshift/github-token-fTQixp:GITHUB_TOKEN::"
+                                                     },
+                                                     {
+                                                         "name":  "OPENAI_API_KEY",
+                                                         "valueFrom":  "arn:aws:secretsmanager:us-east-2:695746119062:secret:codeshift/openai-api-key-4599Rq:OPENAI_API_KEY::"
+                                                     }
+                                                 ],
+                                     "ulimits":  [
+
+                                                 ],
+                                     "logConfiguration":  {
+                                                              "logDriver":  "awslogs",
+                                                              "options":  {
+                                                                              "awslogs-group":  "/ecs/codeshift-backend",
+                                                                              "awslogs-create-group":  "true",
+                                                                              "awslogs-region":  "us-east-2",
+                                                                              "awslogs-stream-prefix":  "ecs"
+                                                                          },
+                                                              "secretOptions":  [
+
+                                                                                ]
+                                                          },
+                                     "systemControls":  [
+
+                                                        ]
+                                 }
+                             ],
+    "family":  "codeshift-backend",
+    "taskRoleArn":  "arn:aws:iam::695746119062:role/codeshift-task-role",
+    "executionRoleArn":  "arn:aws:iam::695746119062:role/ecsTaskExecutionRole",
+    "networkMode":  "awsvpc",
+    "volumes":  [
+
+                ],
+    "placementConstraints":  [
+
+                             ],
+    "runtimePlatform":  {
+                            "cpuArchitecture":  "X86_64",
+                            "operatingSystemFamily":  "LINUX"
+                        },
+    "requiresCompatibilities":  [
+                                    "FARGATE"
+                                ],
+    "cpu":  "1024",
+    "memory":  "3072",
+    "enableFaultInjection":  false
+}

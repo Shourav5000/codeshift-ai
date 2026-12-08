@@ -1,12 +1,14 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import os
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.repository import router as repository_router
-from app.services.sqs_jobs import start_sqs_worker
 
 
 def get_cors_origins() -> list[str]:
@@ -14,12 +16,7 @@ def get_cors_origins() -> list[str]:
         "CORS_ORIGINS",
         "http://localhost:5173,http://localhost:8080",
     )
-
-    return [
-        origin.strip()
-        for origin in raw.split(",")
-        if origin.strip()
-    ]
+    return [origin.strip() for origin in raw.split(",") if origin.strip()]
 
 
 app = FastAPI(
@@ -39,22 +36,29 @@ app.add_middleware(
 app.include_router(repository_router)
 
 
-@app.on_event("startup")
-async def startup_event():
-    start_sqs_worker()
-
-
-@app.get("/")
-async def root():
-    return {
-        "application": "CodeShift AI",
-        "status": "running",
-        "version": "0.1.0",
-    }
-
-
 @app.get("/health")
 async def health():
-    return {
-        "status": "healthy",
-    }
+    return {"status": "healthy"}
+
+
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+
+if STATIC_DIR.exists():
+    assets_dir = STATIC_DIR / "assets"
+    if assets_dir.exists():
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
+    @app.get("/{full_path:path}")
+    async def serve_spa(full_path: str):
+        candidate = STATIC_DIR / full_path
+        if full_path and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(STATIC_DIR / "index.html")
+else:
+    @app.get("/")
+    async def root():
+        return {
+            "application": "CodeShift AI",
+            "status": "running",
+            "version": "0.1.0",
+        }

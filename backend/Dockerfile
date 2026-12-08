@@ -1,3 +1,13 @@
+# Stage 1: Build React/Vite frontend
+FROM node:20-slim AS frontend-builder
+WORKDIR /frontend
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ ./
+ENV VITE_API_BASE=""
+RUN npm run build
+
+# Stage 2: Python 3.12 + Java/Maven + Semgrep + FastAPI backend
 FROM python:3.12-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -17,13 +27,14 @@ RUN pip install --no-cache-dir uv semgrep
 
 WORKDIR /app
 
-COPY pyproject.toml uv.lock ./
+COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen
 
-COPY app ./app
+COPY backend/app ./app
+COPY --from=frontend-builder /frontend/dist ./static
 
 RUN mkdir -p /app/.codeshift/analyses /app/.codeshift/workspaces
 
-EXPOSE 8000
+EXPOSE 8080
 
-CMD ["uv", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "uv run uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8080}"]

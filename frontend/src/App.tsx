@@ -1,10 +1,10 @@
-/// <reference types="vite/client" />
+﻿/// <reference types="vite/client" />
 import { useEffect, useState, type FormEvent } from 'react'
 
 import './App.css'
 
 const BACKEND_URL =
-  import.meta.env.VITE_API_BASE || 'http://127.0.0.1:8000'
+  import.meta.env.VITE_API_BASE ?? (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '')
 
 const API_BASE = `${BACKEND_URL}/api/repositories`
 
@@ -672,7 +672,7 @@ function App() {
               </div>
 
               <span className="terminal-badge">
-                HTTPS · GitHub
+                HTTPS Â· GitHub
               </span>
             </div>
 
@@ -996,7 +996,7 @@ function App() {
             </section>
 
             <section className="trust-banner">
-              <div className="trust-icon">✓</div>
+              <div className="trust-icon">âœ“</div>
               <div>
                 <strong>Evidence-grounded execution</strong>
                 <p>
@@ -1814,7 +1814,7 @@ function App() {
                     {
                       actionResult.pr_number
                     }{' '}
-                    →
+                    â†’
                   </a>
                 )}
               </section>
@@ -1850,7 +1850,7 @@ function App() {
       </main>
 
       <footer className="footer">
-        CodeShift AI · Evidence-grounded agentic modernization · Human-controlled execution
+        CodeShift AI Â· Evidence-grounded agentic modernization Â· Human-controlled execution
       </footer>
     </div>
   )

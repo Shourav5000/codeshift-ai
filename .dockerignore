@@ -1,0 +1,6 @@
+﻿**/node_modules
+**/.venv
+**/.git
+**/.codeshift
+**/.env
+**/__pycache__
